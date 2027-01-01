@@ -38,3 +38,6 @@ jobs:
           IMAGE=ghcr.io/${rajatx24/purple-blue,,}
           docker build --build-arg APP_VERSION=$GITHUB_SHA -t $IMAGE:latest .
           docker push $IMAGE:latest
+      - run: curl --fail -X POST "$HOOK"
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
