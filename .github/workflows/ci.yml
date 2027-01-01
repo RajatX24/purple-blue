@@ -23,3 +23,18 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+  build:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: |
+          IMAGE=ghcr.io/${rajatx24/purple-blue,,}
+          docker build --build-arg APP_VERSION=$GITHUB_SHA -t $IMAGE:latest .
+          docker push $IMAGE:latest
